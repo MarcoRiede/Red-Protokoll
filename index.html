@@ -1,152 +1,39 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>RED PROTOCOL 0.9.0</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b22;color:#eaf4f5;font-family:Arial;touch-action:none}canvas{display:block;width:100%;height:100%}.hud{position:absolute;inset:0;pointer-events:none}.top{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:15px;right:15px;display:flex;justify-content:space-between;align-items:start}.logo{font-size:clamp(16px,4vw,25px);letter-spacing:3px;font-weight:900}.logo b{color:#f04d58}.sub{color:#91aeb8;font-size:10px;letter-spacing:1px;margin-top:8px}.status{border:1px solid #547783;background:#13232be8;padding:12px;font-size:12px;min-width:120px}.meter{height:6px;background:#57252c;margin-top:8px}.meter div{height:100%;background:#ef505b;width:100%}.bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:15px;right:15px;display:flex;align-items:end;justify-content:space-between;gap:12px}.buttons{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:70%}button{background:#153643e8;color:#e7f6f7;border:1px solid #648d99;border-radius:9px;padding:12px 10px;font-weight:bold;font-size:11px;min-height:44px}button.fire{background:#6b2835;border-color:#e35e68}#joy{pointer-events:auto;position:relative;width:110px;height:110px;flex-shrink:0;border:1px solid #7db6bf99;border-radius:50%;background:#12313b66}#nub{position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;background:#6babb7aa;border:1px solid #b1f1f3}.note{position:absolute;bottom:165px;right:15px;color:#a6bbc4;font-size:11px;text-align:right}.toast{position:absolute;top:27%;left:50%;transform:translateX(-50%);background:#0d222be8;padding:8px 12px;border:1px solid #608d95;opacity:0;transition:opacity .2s;font-size:12px;white-space:nowrap}@media(max-width:390px){#joy{width:95px;height:95px}#nub{left:27px;top:27px}.buttons{max-width:calc(100% - 105px)}button{padding:9px 7px;font-size:10px}}
-</style></head><body><canvas id="scene"></canvas><div class="hud"><div class="top"><div><div class="logo"><b>RED</b> PROTOCOL</div><div class="sub">2097 / AION ATRIUM / WEBGL 0.9.0</div><div class="sub">ARCHITECTURAL ILLUSTRATION · PROTOTYPE</div></div><div class="status">GESUNDHEIT <span id="hp">100</span>%<div class="meter"><div id="hpbar"></div></div><div style="color:#76d7d2;margin-top:8px" id="mode">● SCHLEICHEN</div></div></div><div class="toast" id="toast"></div><div class="note">VESPER · AION ATRIUM<br><br>LICHT · BETON · ERMITTLUNG</div><div class="bottom"><div id="joy"><div id="nub"></div></div><div class="buttons"><button id="reset">⌖ RESET</button><button id="rotate">⟳ KAMERA</button><button id="tilt">↥ HÖHE 0°</button><button id="speed">SCHLEICHEN</button><button class="fire" id="fire">FEUER</button></div></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
-import {RoundedBoxGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/geometries/RoundedBoxGeometry.js';
-const $=s=>document.querySelector(s),scene=new THREE.Scene();scene.background=new THREE.Color(0x8c9da1);scene.fog=new THREE.FogExp2(0x9ca9aa,.009);
-const renderer=new THREE.WebGLRenderer({canvas:$('#scene'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.55;
-const camera=new THREE.PerspectiveCamera(48,1,.1,150);scene.add(new THREE.HemisphereLight(0xe4f0ef,0x47535b,2.1));const sun=new THREE.DirectionalLight(0xf7f8e9,4.1);sun.position.set(-11,24,-8);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;scene.add(sun);
-const material=(c,metal=.35,rough=.52)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
-const dark=material(0x16252f,.45,.65),steel=material(0x445d69,.75,.4),edge=material(0x718c9b,.7,.35),floor=material(0x354752,.55,.72),yellow=material(0xb9a05d,.25,.58);
-const emissive=(c)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.6});
-function block(p,w,h,d,m,x=0,y=0,z=0,rounded=false){const geo=rounded?new RoundedBoxGeometry(w,h,d,3,Math.min(w,h,d)*.22):new THREE.BoxGeometry(w,h,d);const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function sphere(p,r,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o}
-function cylinder(p,r1,r2,h,m,x,y,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
-// 0.9.0 — stylized architectural atrium: monumental concrete, asymmetric light and scale.
-const concrete=material(0x89969a,.05,.92),pale=material(0xb6bdbb,.03,.87),charcoal=material(0x29343a,.16,.85),stone=material(0x7d8b8e,.04,.96),glass=new THREE.MeshPhysicalMaterial({color:0x84b9bf,metalness:.1,roughness:.17,transparent:true,opacity:.38}),bronze=material(0x927c60,.5,.5);
-const ground=block(scene,27,.32,24,stone,0,-.2,0);
-// Fine floor joints: illustration-like architectural drawing rather than tile noise.
-for(let x=-13;x<=13;x+=2.5)block(scene,.016,.018,24,charcoal,x,-.025,0);
-for(let z=-12;z<=12;z+=2.5)block(scene,27,.018,.016,charcoal,0,-.025,z);
-const walls=[];
-function wall(x,z,w,d,h=3.8,mat=concrete,solid=true){block(scene,w,h,d,mat,x,h/2,z);if(solid)walls.push({x,z,w,d})}
-// Huge rear enclosure and soaring slanted concrete planes.
-wall(0,-12,27,.65,19,concrete);wall(-13.5,0,.65,24,15,concrete);
-// Front/right boundary stays low so that the camera can look into the atrium.
-wall(0,12,27,.5,1.1,stone);wall(13.5,0,.5,24,1.1,stone);
-// Monumental hanging concrete blade, clear of the main playable floor.
-const blade=block(scene,1.3,17,13,concrete,-8.6,14,-4,false);blade.rotation.z=-.16;
-// Dramatic diagonal skylight with emissive soffit and bright sunlit floor.
-const opening=block(scene,11,.16,2,pale,-3,18,-6);opening.rotation.z=-.28;
-const skylight=new THREE.SpotLight(0xf4ffff,350,55,Math.PI/7,.65,1.3);skylight.position.set(-8,24,-9);skylight.target.position.set(0,0,-1);skylight.castShadow=true;skylight.shadow.mapSize.set(1024,1024);scene.add(skylight,skylight.target);
-// Architectural shadow and light fields on the ground.
-const lit=new THREE.Mesh(new THREE.PlaneGeometry(10,18),new THREE.MeshBasicMaterial({color:0xe6f4f2,transparent:true,opacity:.14,depthWrite:false}));lit.rotation.x=-Math.PI/2;lit.rotation.z=-.32;lit.position.set(-4,.012,-2);scene.add(lit);
-// Sculptural reception counter, glazed security screen, raised mezzanine.
-wall(5,-5,7,.55,2.2,charcoal);block(scene,7,.13,1.1,bronze,5,2.3,-5);
-wall(8,3,.4,6,2.8,charcoal);block(scene,.12,2.2,5.2,glass,7.7,2.8,3);
-block(scene,8,.35,5,concrete,8,7.4,-8);for(const xx of [4.5,11.4])block(scene,.5,7.4,.5,charcoal,xx,3.7,-9.6);
-// Suspended illuminated strips and tall doorway.
-const lampMat=new THREE.MeshBasicMaterial({color:0xd9f9ff});
-for(const [x,z] of [[-5,-10],[2,-10],[9,-10]]){block(scene,2.4,.06,.12,lampMat,x,8.6,z);const l=new THREE.PointLight(0xb9e8ee,5,10,2);l.position.set(x,7.8,z);scene.add(l)}
-wall(10,-11.55,2,.25,4.3,charcoal,false);block(scene,1.2,3.2,.06,glass,10,1.6,-11.36);
-// Thin architectural wayfinding panels and red access marker.
-const red=emissive(0x9d2933);block(scene,.08,1.7,.3,red,9,2.2,-11.1);
-block(scene,2.4,.07,.07,bronze,5,2.55,-4.43);
-// Seating and table at the scale of the reference photograph.
-block(scene,2.6,.09,.9,charcoal,0,1.02,6.8);for(const xx of [-1.12,1.12])for(const zz of [6.45,7.15])block(scene,.07,1,.07,charcoal,xx,.5,zz);
-block(scene,.68,.13,.64,charcoal,.45,.58,8.2);block(scene,.08,.56,.08,charcoal,.45,.28,8.2);
-// Low cover objects, intentionally few to retain the architectural void.
-const crates=[[-9,7,1.35],[10,8,1.2]];for(const [x,z,size] of crates){block(scene,size,size*.6,size,concrete,x,size*.3,z);block(scene,size+.04,.05,size+.04,bronze,x,size*.6,z)}
-// Geometric line accents and an illuminated threshold.
-block(scene,4,.02,.08,lampMat,8,.025,-2.8);
-// Detailed rounded, layered armor built with articulated shoulder/elbow/hip/knee pivots.
-function soldier(type,x,z){const hero=type==='hero',robot=type==='robot';const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const main=material(hero?0x343b3e:robot?0x6a7475:0x4a5455,.68,.38),light=material(hero?0x657277:robot?0xa9b8b8:0x83969a,.58,.33),shade=material(hero?0x20272c:robot?0x42545d:0x293d44,.65,.5),joint=material(0x111d27,.25,.78),visor=emissive(hero?0x9bb7ba:robot?0xff833d:0x65d9e8);
-const armor=(p,w,h,d,m,x,y,z)=>block(p,w,h,d,m,x,y,z,true);
-armor(g,.57,.27,.39,shade,0,1.07,0);armor(g,.7,.62,.47,main,0,1.65,0);armor(g,.57,.31,.5,shade,0,1.33,.02);
-for(const side of [-1,1]){const plate=armor(g,.32,.4,.11,light,side*.18,1.72,.28);plate.rotation.z=side*.09;armor(g,.21,.23,.12,shade,side*.25,1.41,.29);armor(g,.17,.13,.29,light,side*.28,1.07,0)}
-const head=new THREE.Group();head.position.y=2.19;g.add(head);sphere(head,.29,main,0,.07,0,1,.92,.89);armor(head,.54,.16,.18,shade,0,.19,.19);armor(head,.49,.11,.15,visor,0,.09,.265);armor(head,.45,.14,.2,light,0,.34,-.03);armor(head,.37,.13,.21,shade,0,-.12,.13);for(const s of [-1,1]){armor(head,.12,.25,.22,light,s*.28,.08,0);armor(head,.1,.19,.15,shade,s*.21,-.12,.19)}
-if(hero){armor(g,.44,.55,.2,shade,0,1.68,-.34);armor(g,.25,.3,.11,edge,0,1.76,-.47);armor(g,.12,.13,.08,emissive(0x4ccdd8),0,1.86,-.54)}
-// 0.8.0: silhouette shaping and additional independent armor surfaces.
-// All parts remain attached to existing animated joints.
-function capsule(p,r,h,m,x,y,z){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,h,6,12),m);mesh.position.set(x,y,z);mesh.castShadow=true;p.add(mesh);return mesh}
-function tapered(p,rt,rb,h,m,x,y,z){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,10,1),m);mesh.position.set(x,y,z);mesh.castShadow=true;p.add(mesh);return mesh}
-const trim=material(hero?0x8d9594:robot?0xd4e7e9:0xa2b4a9,.76,.32);
-const tactical=material(hero?0x1e2529:robot?0x2d3e48:0x263038,.42,.71);
-// Anatomical undersuit and segmented chest shell.
-capsule(g,.24,.63,joint,0,1.58,0);
-armor(g,.57,.17,.48,light,0,1.96,.005);
-armor(g,.43,.11,.11,trim,0,1.84,.305);
-for(const side of [-1,1]){
-  const chest=armor(g,.29,.35,.15,main,side*.17,1.68,.31);chest.rotation.z=side*.09;
-  armor(g,.22,.07,.07,trim,side*.18,1.54,.4);
-  armor(g,.12,.19,.1,tactical,side*.31,1.28,.21);
-  armor(g,.18,.18,.12,light,side*.29,1.06,.22);
-  armor(head,.13,.09,.19,trim,side*.2,.28,.09);
-  armor(head,.11,.15,.12,tactical,side*.29,-.07,.08);
-}
-armor(g,.37,.11,.15,tactical,0,1.27,.28);
-armor(g,.3,.07,.12,trim,0,1.38,.29);
-armor(head,.42,.085,.12,trim,0,.2,.24);
-armor(head,.2,.09,.13,tactical,0,-.22,.19);
-for(const side of [-1,1]){
-  const antenna=armor(head,.045,.19,.045,steel,side*.23,.37,-.1);
-  armor(head,.07,.06,.09,trim,side*.23,.46,-.1);
-}
-const arms=[],forearms=[],legs=[],shins=[];
-for(const s of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(s*.53,1.88,0);g.add(shoulder);sphere(shoulder,.18,joint,0,0,0);armor(shoulder,.36,.25,.42,light,s*.04,-.03,0);armor(shoulder,.24,.46,.29,main,0,-.34,0);const elbow=new THREE.Group();elbow.position.y=-.61;shoulder.add(elbow);sphere(elbow,.135,joint,0,0,0);armor(elbow,.24,.42,.29,shade,0,-.22,.01);armor(elbow,.16,.3,.08,light,0,-.23,.18);armor(elbow,.24,.15,.25,main,0,-.45,.02);// Rounded deltoid and tapered arm silhouette.
-sphere(shoulder,.19,main,s*.035,-.08,0,1.07,.88,1.13);
-tapered(shoulder,.14,.115,.37,tactical,0,-.33,0);
-armor(shoulder,.22,.12,.32,trim,0,-.19,.035);
-armor(elbow,.24,.14,.32,main,0,-.07,.035);
-tapered(elbow,.125,.095,.35,joint,0,-.22,0);
-armor(elbow,.19,.1,.25,trim,0,-.35,.04);
-armor(elbow,.2,.15,.28,tactical,0,-.48,.01);
-arms.push(shoulder);forearms.push(elbow);
-const hip=new THREE.Group();hip.position.set(s*.23,.99,0);g.add(hip);sphere(hip,.18,joint,0,0,0);armor(hip,.29,.55,.36,main,0,-.28,0);armor(hip,.24,.31,.09,light,0,-.27,.21);const knee=new THREE.Group();knee.position.y=-.61;hip.add(knee);sphere(knee,.15,joint,0,0,0);armor(knee,.28,.49,.31,shade,0,-.23,.015);armor(knee,.2,.3,.09,light,0,-.21,.2);armor(knee,.34,.15,.49,joint,0,-.48,.13);// Articulated thigh and shin: layered plates over a narrower undersuit.
-tapered(hip,.16,.135,.43,joint,0,-.27,0);
-armor(hip,.24,.12,.3,trim,0,-.13,.02);
-armor(hip,.25,.31,.14,light,0,-.31,.2);
-armor(knee,.3,.16,.32,main,0,.015,.045);
-tapered(knee,.13,.105,.36,joint,0,-.25,0);
-armor(knee,.22,.34,.12,main,0,-.23,.18);
-armor(knee,.23,.09,.12,trim,0,-.12,.25);
-armor(knee,.33,.15,.45,main,0,-.47,.15);
-armor(knee,.32,.07,.24,shade,0,-.53,.29);
-legs.push(hip);shins.push(knee)}
-if(hero){
- // Architectural-noir detective silhouette: long coat, lapels, collar, hair and face.
- const coat=material(0x252d32,.07,.91),lining=material(0x41494b,.03,.93),skin=material(0x9e8572,.03,.88),hair=material(0x232326,.02,.94);
- armor(g,.78,.85,.53,coat,0,1.61,-.07);
- for(const side of [-1,1]){
-  const lapel=armor(g,.22,.52,.085,lining,side*.17,1.78,.26);lapel.rotation.z=side*.28;
-  armor(g,.14,.12,.17,bronze,side*.25,1.55,.29);
-  const tail=armor(legs[side===-1?0:1],.38,.83,.33,coat,side*.01,-.33,-.18);tail.rotation.x=-.04;
- }
- armor(g,.64,.19,.56,coat,0,2.03,-.08);
- // Replace bright visor with understated skin/face plane and hair.
- armor(head,.37,.31,.16,skin,0,.07,.245);armor(head,.42,.13,.25,hair,0,.31,.05);
- armor(head,.26,.025,.02,hair,0,.075,.335);
- armor(g,.17,.1,.09,bronze,0,1.36,.3);
-}
-const gun=new THREE.Group();gun.position.set(.35,1.44,.32);g.add(gun);armor(gun,.24,.23,.65,joint,0,0,.28);armor(gun,.18,.15,.55,steel,0,.04,.78);armor(gun,.3,.18,.32,shade,0,.07,.17);armor(gun,.12,.31,.16,joint,0,-.25,.1);// Detailed rifle receiver, magazine, optic, rails and barrel.
-armor(gun,.13,.09,.67,tactical,0,.14,.43);
-armor(gun,.18,.12,.27,light,0,.19,.26);
-armor(gun,.1,.11,.14,visor,0,.27,.25);
-armor(gun,.14,.21,.17,shade,0,-.18,.43);
-armor(gun,.09,.09,.35,trim,0,.015,.9);
-for(let i=0;i<4;i++)armor(gun,.19,.025,.045,steel,0,.1,.55+i*.11);
-const flash=armor(gun,.16,.15,.14,visor,0,0,1.09);flash.visible=false;
-const ring=new THREE.Mesh(new THREE.RingGeometry(.48,.54,32),new THREE.MeshBasicMaterial({color:0xffbd67,side:THREE.DoubleSide,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.045;ring.visible=false;g.add(ring);
-return {g,arms,forearms,legs,shins,head,gun,flash,ring,type,x,z,hp:hero?100:robot?75:70,alive:true,state:'idle',home:{x,z},target:{x,z},phase:Math.random()*6,cycle:0,walk:0,recoil:0,hit:0,cooldown:0,lastSeen:-99}}
-const player=soldier('hero',-3,4),enemies=[soldier('merc',6,1),soldier('merc',-9,-2),soldier('robot',9,7)];
-let angle=Math.PI/4,tilt=0,mode=0,elapsed=0,last=performance.now(),fireHeld=false,fireCooldown=0,joystick={x:0,y:0},keys=new Set(),drag=null,toastUntil=0;const modes=['SCHLEICHEN','GEHEN','RENNEN'],speeds=[1.45,2.8,4.7];
-function message(s){$('#toast').textContent=s;$('#toast').style.opacity=1;toastUntil=elapsed+1.6}
-function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
-function blocked(x,z,r=.32){if(Math.abs(x)>12.8-r||Math.abs(z)>11.3-r)return true;for(const w of walls)if(Math.abs(x-w.x)<w.w/2+r&&Math.abs(z-w.z)<w.d/2+r)return true;for(const c of crates)if(Math.abs(x-c[0])<c[2]/2+r&&Math.abs(z-c[1])<c[2]/2+r)return true;return false}
-function move(e,dx,dz,dt,speed){const nx=e.x+dx*dt*speed,nz=e.z+dz*dt*speed;const ox=e.x,oz=e.z;if(!blocked(nx,e.z))e.x=nx;if(!blocked(e.x,nz))e.z=nz;e.g.position.x=e.x;e.g.position.z=e.z;return Math.hypot(e.x-ox,e.z-oz)}
-function clearLOS(a,b){const d=dist(a,b);for(let t=.2;t<d;t+=.25){const x=a.x+(b.x-a.x)*t/d,z=a.z+(b.z-a.z)*t/d;for(const w of walls)if(Math.abs(x-w.x)<w.w/2&&Math.abs(z-w.z)<w.d/2)return false}return true}
-function nearest(){let best=null,dd=17;for(const e of enemies){const d=dist(player,e);if(e.alive&&d<dd&&clearLOS(player,e)){best=e;dd=d}}return best}
-function shoot(){const e=nearest();if(!e){message('KEIN SICHTBARES ZIEL');return}player.g.rotation.y=Math.atan2(e.x-player.x,e.z-player.z);player.recoil=1;player.flash.visible=true;e.hp-=25;e.hit=1;if(e.hp<=0){e.alive=false;e.g.visible=false;message('ZIEL NEUTRALISIERT')}else message('TREFFER · '+e.hp+' HP')}
-function animate(e,dt,t){const w=e.walk+=(Math.max(0,Math.min(1,t))-e.walk)*Math.min(1,dt*9);const robot=e.type==='robot',hero=e.type==='hero';e.cycle+=dt*(robot?5.5:8.1)*(.3+w);const a=Math.sin(e.cycle),b=-a,stride=robot?.42:.58;e.legs[0].rotation.x=a*stride*w;e.legs[1].rotation.x=b*stride*w;e.shins[0].rotation.x=-Math.max(0,-a)*.68*w;e.shins[1].rotation.x=-Math.max(0,-b)*.68*w;e.arms[0].rotation.x=-.38+b*.16*w;e.arms[1].rotation.x=-.58+a*.12*w;e.forearms[0].rotation.x=-.3;e.forearms[1].rotation.x=-.48;e.head.rotation.y=hero?0:Math.sin(elapsed*1.3+e.phase)*.1;e.g.position.y=Math.abs(a)*w*.024;e.g.rotation.z=Math.sin(e.cycle)*w*.018;e.recoil=Math.max(0,e.recoil-dt*7);e.hit=Math.max(0,e.hit-dt*4);e.gun.position.z=.32-e.recoil*.2;e.flash.visible=e.recoil>.72;e.g.rotation.x=e.hit*.09+w*.035; e.head.rotation.z=Math.sin(e.cycle)*w*.024; e.arms[0].rotation.z=-.12; e.arms[1].rotation.z=.12; e.shins[0].rotation.z=Math.sin(e.cycle)*w*.016; e.shins[1].rotation.z=-Math.sin(e.cycle)*w*.016}
-function ai(e,dt){if(!e.alive)return;const d=dist(e,player),seen=d<15&&clearLOS(e,player),heard=mode>0&&d<(mode===2?11:5);if(seen){e.state='fight';e.lastSeen=elapsed;e.target={x:player.x,z:player.z}}else if(heard){e.state='search';e.lastSeen=elapsed;e.target={x:player.x,z:player.z}}else if(elapsed-e.lastSeen>9)e.state='idle';let travelled=0;if(e.state==='fight'){const dx=(player.x-e.x)/(d||1),dz=(player.z-e.z)/(d||1);e.g.rotation.y=Math.atan2(dx,dz);if(d>7)travelled=move(e,dx,dz,dt,1.2);else if(d<4)travelled=move(e,-dx,-dz,dt,.9);e.cooldown-=dt;if(e.cooldown<=0&&clearLOS(e,player)){player.hp=Math.max(0,player.hp-(e.type==='robot'?8:6));e.recoil=1;e.cooldown=2.2;if(player.hp===0){player.hp=100;player.x=-3;player.z=4;player.g.position.set(-3,0,4);message('ANZUG NEU INITIALISIERT')}}}else{const tx=e.state==='search'?e.target.x:e.home.x+Math.sin(elapsed*.35+e.phase)*2,tz=e.state==='search'?e.target.z:e.home.z+Math.cos(elapsed*.35+e.phase)*2;const dx=tx-e.x,dz=tz-e.z,dd=Math.hypot(dx,dz);if(dd>.5){travelled=move(e,dx/dd,dz/dd,dt,e.state==='search'?1.25:.7);e.g.rotation.y=Math.atan2(dx,dz)}}animate(e,dt,travelled/(dt*1.5||1))}
-function setTilt(v){tilt=Math.max(0,Math.min(30,v));$('#tilt').textContent='↥ HÖHE '+Math.round(tilt)+'°'}
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?53:46;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;if(elapsed>toastUntil)$('#toast').style.opacity=0;let vx=joystick.x,vy=joystick.y;if(keys.has('w')||keys.has('arrowup'))vy=-1;if(keys.has('s')||keys.has('arrowdown'))vy=1;if(keys.has('a')||keys.has('arrowleft'))vx=-1;if(keys.has('d')||keys.has('arrowright'))vx=1;if(keys.has('q'))angle-=dt;if(keys.has('e'))angle+=dt;if(keys.has('r'))setTilt(tilt+dt*20);if(keys.has('f'))setTilt(tilt-dt*20);const len=Math.hypot(vx,vy);let traveled=0;if(len>.08){vx/=len;vy/=len;const dx=vx*Math.cos(angle)+(-vy)*Math.sin(angle),dz=-vx*Math.sin(angle)+(-vy)*Math.cos(angle),desired=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(desired-player.g.rotation.y),Math.cos(desired-player.g.rotation.y));player.g.rotation.y+=Math.sign(diff)*Math.min(Math.abs(diff),dt*4.2);if(Math.abs(diff)<.14)traveled=move(player,dx,dz,dt,speeds[mode]*Math.min(1,len))}animate(player,dt,traveled/(dt*2||1));for(const e of enemies)ai(e,dt);const target=nearest();for(const e of enemies)e.ring.visible=e===target;fireCooldown-=dt;if((fireHeld||keys.has(' '))&&fireCooldown<=0){shoot();fireCooldown=.38}$('#hp').textContent=Math.round(player.hp);$('#hpbar').style.width=player.hp+'%';const radius=23,elevation=Math.atan2(17,23)+tilt*Math.PI/180;camera.position.set(player.x+Math.sin(angle)*radius,1+radius*Math.tan(elevation),player.z+Math.cos(angle)*radius);camera.lookAt(player.x,1.1,player.z);renderer.render(scene,camera)}requestAnimationFrame(frame);
-$('#rotate').onclick=()=>angle+=Math.PI/4;$('#tilt').onclick=()=>setTilt(tilt>=30?0:tilt+10);$('#speed').onclick=()=>{mode=(mode+1)%3;$('#speed').textContent=modes[mode];$('#mode').textContent='● '+modes[mode]};$('#reset').onclick=()=>{angle=Math.PI/4;setTilt(0);message('KAMERA ZURÜCKGESETZT')};
-const fire=$('#fire');fire.addEventListener('pointerdown',e=>{e.preventDefault();fireHeld=true;fire.setPointerCapture(e.pointerId)});fire.addEventListener('pointerup',()=>fireHeld=false);fire.addEventListener('pointercancel',()=>fireHeld=false);
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys.add(k);if(['1','2','3'].includes(k)){$('#speed').textContent=modes[mode=+k-1];$('#mode').textContent='● '+modes[mode]}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();fireHeld=false});
-const joy=$('#joy'),nub=$('#nub');function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.min(1,Math.hypot(dx,dy)/(r.width*.34)),a=Math.atan2(dy,dx);joystick.x=Math.cos(a)*m;joystick.y=Math.sin(a)*m;nub.style.transform=`translate(${joystick.x*29}px,${joystick.y*29}px)`}joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))joyMove(e)});function joyStop(){joystick.x=joystick.y=0;nub.style.transform=''}joy.addEventListener('pointerup',joyStop);joy.addEventListener('pointercancel',joyStop);
-const canvas=$('#scene');canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;angle-=(e.clientX-drag.x)*.006;setTilt(tilt-(e.clientY-drag.y)*.16);drag.x=e.clientX;drag.y=e.clientY});canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101114"><title>RED PROTOCOL 1.0 — ECHO CHAMBER</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0b0d;color:#e5e6e8;font:13px system-ui,Arial;touch-action:none}canvas{display:block}#hud{position:absolute;top:env(safe-area-inset-top);left:0;right:0;padding:16px 18px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 6px #000}h1{font-size:17px;letter-spacing:.3em;margin:0 0 6px;font-weight:650}small{color:#c4c6ca;letter-spacing:.12em}#status{text-align:right;font-size:11px;letter-spacing:.08em;line-height:1.6}#notice{position:absolute;top:24%;left:10%;width:80%;text-align:center;pointer-events:none;font-size:13px;letter-spacing:.14em;color:#e9e9e9;opacity:0;transition:opacity .5s}#stick{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));left:24px;width:128px;height:128px;border:1px solid #ffffff50;border-radius:50%;background:#0007;touch-action:none}#nub{position:absolute;left:43px;top:43px;width:42px;height:42px;border-radius:50%;border:1px solid #fff9;background:#d3d9db55;pointer-events:none}#controls{position:absolute;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,84px);gap:8px}button{background:#121b22c9;color:#f2f3f5;border:1px solid #c8d0d06b;border-radius:10px;padding:13px 4px;font-size:11px;font-weight:700;letter-spacing:.04em;touch-action:manipulation}button:active{background:#53616a}#tip{position:absolute;bottom:calc(170px + env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:#ffffffa8;font-size:11px;pointer-events:none}#load{position:absolute;inset:0;background:#0b0c0e;display:grid;place-items:center;z-index:5;text-align:center;padding:30px}#load b{font-size:20px;letter-spacing:.2em}#load p{color:#bfc3c7;line-height:1.6}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script></head><body><div id="load"><div><b>RED PROTOCOL</b><p>ECHO CHAMBER<br>Architektur-Lauftest wird geladen …</p></div></div><div id="hud"><div><h1>RED PROTOCOL</h1><small>2097 / ECHO CHAMBER / 1.0</small></div><div id="status">MONOCHROM<br><span id="loc">STEG 01</span></div></div><div id="notice"></div><div id="tip">Joystick bewegen · Kamera drehen · Farbmodus wechseln</div><div id="stick"><div id="nub"></div></div><div id="controls"><button id="turnL">↶ KAMERA</button><button id="turnR">KAMERA ↷</button><button id="tilt">HÖHE 0°</button><button id="color">◐ FARBE</button><button id="reset">↺ RESET</button><button id="run">GEHEN</button></div><script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x17191b);scene.fog=new THREE.FogExp2(0x17191b,.007);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,360);const hemi=new THREE.HemisphereLight(0xb9c3cf,0x151515,1.5);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffffff,3.8);sun.position.set(-11,46,-7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;sun.shadow.bias=-.0002;scene.add(sun);const skylight=new THREE.PointLight(0xf6f7ff,80,85,1.5);skylight.position.set(0,39,-6);scene.add(skylight);
+const mats={concrete:new THREE.MeshStandardMaterial({color:0x414347,roughness:.92}),edge:new THREE.MeshStandardMaterial({color:0x65686c,roughness:.82}),floor:new THREE.MeshStandardMaterial({color:0x202225,roughness:.91}),rail:new THREE.MeshStandardMaterial({color:0x707377,metalness:.3,roughness:.7}),black:new THREE.MeshStandardMaterial({color:0x101214,roughness:.92}),coat:new THREE.MeshStandardMaterial({color:0x25282c,roughness:.96}),skin:new THREE.MeshStandardMaterial({color:0x8e8984,roughness:1}),light:new THREE.MeshBasicMaterial({color:0xf9faff}),red:new THREE.MeshStandardMaterial({color:0x7b1e2b,roughness:.6}),cyan:new THREE.MeshStandardMaterial({color:0x178b96,emissive:0x0b434b,emissiveIntensity:1})};
+function box(x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
+// Vast 70 x 66 m enclosure, 44 m high; negative spaces intentionally exposed.
+box(0,-10,0,74,2,70,mats.floor);box(-37,17,0,2,58,70,mats.concrete);box(37,17,0,2,58,70,mats.concrete);box(0,17,-35,74,58,2,mats.concrete);box(0,17,35,74,58,2,mats.concrete);box(-22,43,0,30,3,70,mats.concrete);box(22,43,0,30,3,70,mats.concrete);box(0,43,-26,14,3,18,mats.concrete);box(0,43,26,14,3,18,mats.concrete); // central skylight
+box(0,44,-6,9,.5,20,mats.light,false);
+// concrete panel seams, subtle depth and texture
+for(let z=-30;z<=30;z+=10){for(let y=1;y<40;y+=10){box(-35.92,y,z,.055,.05,9.8,mats.black,false);box(35.92,y,z,.055,.05,9.8,mats.black,false)}}
+// Structural buttresses, imposing diagonal-looking framing
+for(let z of [-25,0,25]){box(-34,13,z,4,27,5,mats.concrete);box(34,13,z,4,27,5,mats.concrete)}
+// walkable path network. Each bridge: horizontal segments with matching collision rectangle.
+const paths=[];function walkway(x1,z1,x2,z2,y=3,width=3.8){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),ang=Math.atan2(-dz,dx);const slab=box((x1+x2)/2,y-.5,(z1+z2)/2,len,1,width,mats.edge);slab.rotation.y=ang;const trim=box((x1+x2)/2,y+.04,(z1+z2)/2,len,.11,width-.22,mats.concrete);trim.rotation.y=ang;paths.push({x1,z1,x2,z2,y,width});return slab}
+walkway(0,31,0,8,3,4.4);walkway(0,8,0,-13,3,4.2);walkway(0,-13,0,-30,3,4.2);walkway(-31,-5,31,-5,3,3.4);walkway(-29,13,29,-17,3,3.2);walkway(-28,-20,28,14,3,3.2);walkway(-22,24,22,-24,3,3.1);walkway(-30,-25,30,25,3,3.1);
+// overhead layers, physically visible but not walkable in first test
+function overhead(x1,z1,x2,z2,y,w){const dx=x2-x1,dz=z2-z1,o=box((x1+x2)/2,y,(z1+z2)/2,Math.hypot(dx,dz),1,w,mats.concrete);o.rotation.y=Math.atan2(-dz,dx)}
+overhead(-34,24,32,-24,15,2.4);overhead(-30,-25,30,23,17,2.5);overhead(-33,4,33,4,12,2.2);overhead(-28,-16,28,-16,22,2.3);
+// thin guard edges, intentionally minimal for the labyrinth composition
+for(let i=0;i<paths.length;i++){let p=paths[i],dx=p.x2-p.x1,dz=p.z2-p.z1,l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;for(let s of [-1,1]){let rail=box((p.x1+p.x2)/2+nx*s*(p.width/2+.03),p.y+.26,(p.z1+p.z2)/2+nz*s*(p.width/2+.03),l,.28,.14,mats.rail);rail.rotation.y=Math.atan2(-dz,dx)}}
+// beam of light (soft translucent geometry), plus particles in the shaft
+const beamMat=new THREE.MeshBasicMaterial({color:0xe6e9ed,transparent:true,opacity:.08,depthWrite:false,side:THREE.DoubleSide});const beam=new THREE.Mesh(new THREE.CylinderGeometry(3,14,43,36,1,true),beamMat);beam.position.set(0,21,-6);scene.add(beam);const pgeo=new THREE.BufferGeometry(),pts=[];for(let i=0;i<320;i++)pts.push((Math.random()-.5)*18,Math.random()*43,(Math.random()-.5)*21-6);pgeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const dust=new THREE.Points(pgeo,new THREE.PointsMaterial({color:0xe7e8e9,size:.065,transparent:true,opacity:.45}));scene.add(dust);
+// Human silhouette: articulated limbs, sculpted coat rather than robot armor.
+const hero=new THREE.Group();scene.add(hero);function part(parent,geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}const body=new THREE.Group();hero.add(body);part(body,new THREE.CylinderGeometry(.31,.44,1.18,10),mats.coat,0,1.58,0);part(body,new THREE.CylinderGeometry(.29,.50,.92,12),mats.coat,0,.8,0);part(body,new THREE.SphereGeometry(.22,12,10),mats.skin,0,2.46,.01);part(body,new THREE.CylinderGeometry(.25,.24,.14,10),mats.black,0,2.63,0);part(body,new THREE.BoxGeometry(.52,.12,.18),mats.coat,0,1.93,-.2);const arms=[],legs=[];for(const s of [-1,1]){const a=new THREE.Group();a.position.set(s*.41,2.06,0);body.add(a);part(a,new THREE.CylinderGeometry(.13,.11,.84,8),mats.coat,s*.02,-.40,0);part(a,new THREE.SphereGeometry(.12,8,8),mats.skin,s*.02,-.88,0);arms.push(a);const l=new THREE.Group();l.position.set(s*.2,.75,0);body.add(l);part(l,new THREE.CylinderGeometry(.14,.11,.72,8),mats.black,0,-.37,0);part(l,new THREE.BoxGeometry(.24,.14,.39),mats.black,0,-.76,-.10);legs.push(l)}const coatTail=part(body,new THREE.CylinderGeometry(.36,.58,.68,10,1,true),mats.coat,0,.45,.05);
+const player={x:0,z:29,y:3,heading:Math.PI,walk:0};hero.position.set(player.x,player.y,player.z);
+let yaw=.55,tilt=0,mode=false,running=false,joy={x:0,y:0};let noticeTimer=0;function note(s){let e=document.getElementById('notice');e.textContent=s;e.style.opacity='1';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>e.style.opacity='0',2100)}
+function setMode(v){mode=v;document.getElementById('status').firstChild.textContent=v?'FARBMODUS':'MONOCHROM';document.getElementById('color').textContent=v?'◑ MONO':'◐ FARBE';scene.background.setHex(v?0x15252c:0x17191b);scene.fog.color.setHex(v?0x15252c:0x17191b);mats.concrete.color.setHex(v?0x39464d:0x414347);mats.edge.color.setHex(v?0x65727b:0x65686c);mats.coat.color.setHex(v?0x202a33:0x25282c);mats.red.color.setHex(v?0xa72a35:0x555555);skylight.color.setHex(v?0xb5eaff:0xf6f7ff);note(v?'GEGENWART / FARBE':'ERINNERUNG / MONOCHROM')}
+const strip=[];for(let i=0;i<12;i++){let o=box(i%2?-35.5:35.5,4+(i%3)*8,-28+Math.floor(i/2)*10,.15,3,.18,mats.red,false);strip.push(o)}setMode(false);
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let active=null;function updateStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,52/(len||1));joy.x=dx*k/52;joy.y=dy*k/52;nub.style.transform=`translate(${joy.x*42}px,${joy.y*42}px)`}stick.addEventListener('pointerdown',e=>{active=e.pointerId;stick.setPointerCapture(active);updateStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===active)updateStick(e)});function release(e){if(e.pointerId!==active)return;active=null;joy.x=joy.y=0;nub.style.transform=''}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('turnL').onclick=()=>yaw-=Math.PI/4;document.getElementById('turnR').onclick=()=>yaw+=Math.PI/4;document.getElementById('tilt').onclick=()=>{tilt=tilt===0?15:tilt===15?30:0;document.getElementById('tilt').textContent=`HÖHE ${tilt}°`};document.getElementById('color').onclick=()=>setMode(!mode);document.getElementById('run').onclick=()=>{running=!running;document.getElementById('run').textContent=running?'LAUFEN':'GEHEN'};document.getElementById('reset').onclick=()=>{player.x=0;player.z=29;player.heading=Math.PI;note('STARTPUNKT')};
+// Collision: union of horizontal walkable bridge strips, ensuring no falling through void.
+function onBridge(x,z){return paths.some(p=>{let dx=p.x2-p.x1,dz=p.z2-p.z1,L=dx*dx+dz*dz,t=Math.max(0,Math.min(1,((x-p.x1)*dx+(z-p.z1)*dz)/L));return Math.hypot(x-(p.x1+t*dx),z-(p.z1+t*dz))<p.width*.5-.20})}
+const clock=new THREE.Clock();let camTarget=new THREE.Vector3();function frame(){requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta()),mx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let mag=Math.hypot(mx,my);if(mag>.1){mx/=mag;my/=mag;const speed=(running?7.2:4.2)*dt;const f=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let dx=r.x*mx+f.x*my,dz=r.z*mx+f.z*my;let nx=player.x+dx*speed,nz=player.z+dz*speed;if(onBridge(nx,nz)){player.x=nx;player.z=nz}else if(onBridge(nx,player.z))player.x=nx;else if(onBridge(player.x,nz))player.z=nz;player.heading=Math.atan2(-dx,-dz);player.walk+=dt*(running?11:7)}else player.walk+=dt*.15;hero.position.set(player.x,player.y,player.z);hero.rotation.y=player.heading;let motion=Math.min(1,mag);arms[0].rotation.x=Math.sin(player.walk)*.42*motion;arms[1].rotation.x=-Math.sin(player.walk)*.42*motion;legs[0].rotation.x=-Math.sin(player.walk)*.5*motion;legs[1].rotation.x=Math.sin(player.walk)*.5*motion;coatTail.rotation.x=-.06-Math.abs(Math.sin(player.walk))*.12*motion;body.position.y=Math.abs(Math.sin(player.walk*2))*.045*motion;
+const distance=innerWidth<700?24:29,angle=.79+tilt*Math.PI/180,desired=new THREE.Vector3(player.x+Math.sin(yaw)*distance*Math.cos(angle),player.y+Math.sin(angle)*distance,player.z+Math.cos(yaw)*distance*Math.cos(angle));camera.position.lerp(desired,Math.min(1,dt*4));camTarget.lerp(new THREE.Vector3(player.x,player.y+1,player.z-3),Math.min(1,dt*5));camera.lookAt(camTarget);document.getElementById('loc').textContent=player.z<0?'ZENTRALER KNOTEN':'STEG 01';renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});document.getElementById('load').remove();note('ECHO CHAMBER / BETRITT DAS LABYRINTH');frame();
 </script></body></html>
