@@ -1,6 +1,6 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#070d13"><title>RED PROTOCOL 2050 — 3D Visual Test 0.4.1</title><style>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#070d13"><title>RED PROTOCOL 2050 — 3D Visual Test 0.4.2</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#05090e;color:#e5f1f3;font-family:Arial,Helvetica,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}#scene{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}.hud{position:absolute;inset:0;pointer-events:none}.header{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.logo{font-size:clamp(15px,4vw,25px);font-weight:900;letter-spacing:3px;text-shadow:0 2px 8px #000}.logo b{color:#f44c4e}.tag{color:#8eabb7;font-size:9px;letter-spacing:1.5px;margin-top:4px}.panel{padding:9px 11px;background:#06131ddc;border:1px solid #54778699;min-width:120px;box-shadow:0 5px 25px #0009}.panel .small{font-size:10px;letter-spacing:1px}.bar{height:5px;background:#4b2228;margin:7px 0}.bar span{display:block;background:linear-gradient(90deg,#bd2d39,#fa6361);height:100%;width:100%}.mode{font-size:10px;color:#75d8d1}.bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 13px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px}.controls{pointer-events:auto;display:flex;align-items:end;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}.btn{border:1px solid #537d86;background:#12313ddc;color:#e9ffff;border-radius:8px;min-height:44px;padding:11px 12px;font-weight:800;font-size:11px;letter-spacing:.5px;touch-action:manipulation;white-space:nowrap}.btn.fire{background:#56212adf;border-color:#c9545d}.btn:active{filter:brightness(1.45)}#joy{pointer-events:auto;position:relative;width:110px;height:110px;flex:0 0 110px;border:1px solid #88b5bd77;border-radius:50%;background:#10232b99;touch-action:none;display:none}#nub{position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;border:1px solid #a9eeee99;background:#558f9b99}.help{position:absolute;top:calc(env(safe-area-inset-top,0px) + 75px);left:14px;max-width:360px;font-size:10px;line-height:1.6;color:#9eb8c2;text-shadow:0 1px 5px #000}.center-note{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#07141de8;border:1px solid #6b9299;padding:16px;text-align:center;max-width:85vw;font-size:13px;line-height:1.5;display:none}.center-note.show{display:block}.toast{position:absolute;top:calc(env(safe-area-inset-top,0px) + 105px);left:50%;transform:translateX(-50%);background:#091820e8;border:1px solid #587b85;padding:8px 13px;border-radius:6px;font-size:11px;opacity:0;transition:opacity .2s;white-space:nowrap}.toast.show{opacity:1}.legend{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 145px);right:13px;font-size:10px;text-align:right;color:#9fb7bd}.rotateHint{font-size:10px;color:#8fb4b9;margin-top:5px}@media(pointer:coarse){#joy{display:block}.help{display:none}.controls{max-width:calc(100% - 122px)}.btn{font-size:10px;padding:10px 8px}.legend{bottom:calc(env(safe-area-inset-bottom,0px) + 125px)}}@media(max-width:390px){.logo{font-size:15px;letter-spacing:1.3px}.tag{font-size:8px;letter-spacing:.5px}.panel{min-width:107px;padding:7px}.controls{gap:4px}.btn{padding:9px 6px;font-size:9px}#joy{width:95px;height:95px;flex-basis:95px}#nub{left:28px;top:28px;width:39px;height:39px}.controls{max-width:calc(100% - 105px)}}
-</style></head><body><canvas id="scene"></canvas><div class="hud"><div class="header"><div><div class="logo"><b>RED</b> PROTOCOL</div><div class="tag">2050 / FACILITY 07 / WEBGL TEST 0.4.1</div></div><div class="panel"><div class="small">SUIT INTEGRITY <span id="hp">100</span>%</div><div class="bar"><span id="hpbar"></span></div><div class="mode" id="mode">● SCHLEICHEN</div></div></div><div class="help">WASD / Pfeile: Bewegung · Q/E: Kamera · 1/2/3: Tempo · Leertaste: Feuer<br>Rechts ziehen: Kamera drehen · Ziel auswählen: Gegner antippen</div><div class="toast" id="toast"></div><div class="center-note" id="error"></div><div class="legend">INDUSTRIESEKTOR 07<div class="rotateHint">3D · dynamische Beleuchtung · Gegner-KI</div></div><div class="bottom"><div id="joy"><div id="nub"></div></div><div class="controls"><button class="btn" id="reset">⌖ RESET</button><button class="btn" id="rotate">⟳ KAMERA</button><button class="btn" id="speed">SCHLEICHEN</button><button class="btn fire" id="fire">FEUER</button></div></div></div>
+</style></head><body><canvas id="scene"></canvas><div class="hud"><div class="header"><div><div class="logo"><b>RED</b> PROTOCOL</div><div class="tag">2050 / FACILITY 07 / WEBGL TEST 0.4.2</div></div><div class="panel"><div class="small">SUIT INTEGRITY <span id="hp">100</span>%</div><div class="bar"><span id="hpbar"></span></div><div class="mode" id="mode">● SCHLEICHEN</div></div></div><div class="help">WASD / Pfeile: Bewegung · Q/E: Kamera · 1/2/3: Tempo · Leertaste: Feuer<br>Rechts ziehen: Kamera drehen · Ziel auswählen: Gegner antippen</div><div class="toast" id="toast"></div><div class="center-note" id="error"></div><div class="legend">INDUSTRIESEKTOR 07<div class="rotateHint">3D · dynamische Beleuchtung · Gegner-KI</div></div><div class="bottom"><div id="joy"><div id="nub"></div></div><div class="controls"><button class="btn" id="reset">⌖ RESET</button><button class="btn" id="rotate">⟳ KAMERA</button><button class="btn" id="speed">SCHLEICHEN</button><button class="btn fire" id="fire">FEUER</button></div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 const canvas=document.querySelector('#scene'), error=document.querySelector('#error');let renderer;
@@ -46,7 +46,58 @@ const dustGeo=new THREE.BufferGeometry(),dustPos=[];let seed=42;function rand(){
 for(let i=0;i<5;i++){box(scene,.17,.025,1.5,yellow,-12+i*.6,.005,10.5,false)}
 function humanoid(type,x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const isHero=type==='hero',isRobot=type==='robot';let main=isHero?redHi:isRobot?robotWhite:steel,detail=isHero?red:isRobot?steel:steelDark;let hips=box(g,.66,.34,.36,detail,0,1.03,0);box(g,.58,.08,.42,steelEdge,0,1.14,0);for(let side of [-1,1]){box(g,.12,.28,.25,black,side*.37,1.17,0)}let chest=box(g,.82,.83,.44,main,0,1.63,0);box(g,.5,.3,.47,detail,0,1.24,0);box(g,.57,.53,.07,isHero?red:steelEdge,0,1.67,.26);box(g,.25,.2,.08,isHero?black:steelDark,0,1.7,.32);for(let side of [-1,1]){box(g,.17,.1,.09,isHero?redHi:orangeGlow,side*.24,1.89,.3);box(g,.18,.38,.09,detail,side*.35,1.56,.29)}let head=cyl(g,.28,.29,.45,isRobot?robotWhite:detail,0,2.28,0);box(g,.53,.13,.15,isHero?orangeGlow:isRobot?orangeGlow:glass,0,2.3,.25);box(g,.6,.09,.43,isHero?redHi:steelEdge,0,2.48,0);box(g,.37,.11,.1,black,0,2.07,.23);if(isHero){box(g,.38,.1,.1,redHi,0,2.51,0);box(g,.42,.55,.16,black,0,1.72,-.3);box(g,.26,.38,.14,steelEdge,0,1.73,-.4);box(g,.11,.13,.08,cyanGlow,0,1.83,-.5)}if(isRobot){box(g,.12,.13,.1,orangeGlow,-.2,2.36,.25);box(g,.12,.13,.1,orangeGlow,.2,2.36,.25);box(g,.35,.15,.1,steelDark,0,2.1,.2);box(g,.35,.22,.11,steelDark,0,1.64,.34);box(g,.12,.12,.09,orangeGlow,0,1.68,.4)}
 let limbs=[];for(let side of [-1,1]){box(g,.24,.31,.32,detail,side*.52,1.91,0);const arm=new THREE.Group();arm.position.set(side*.55,1.77,0);g.add(arm);box(arm,.21,.6,.23,isRobot?steelDark:main,0,-.29,0);box(arm,.27,.25,.28,detail,0,-.2,.03);cyl(arm,.13,.13,.15,steelEdge,0,-.64,0);box(arm,.22,.42,.22,detail,0,-.86,0);limbs.push(arm);let leg=new THREE.Group();leg.position.set(side*.23,.95,0);g.add(leg);box(leg,.26,.54,.3,main,0,-.27,0);box(leg,.29,.26,.33,detail,0,-.24,.05);cyl(leg,.14,.14,.15,steelEdge,0,-.58,0);box(leg,.25,.5,.28,detail,0,-.82,0);box(leg,.27,.28,.32,steelEdge,0,-.77,.08);box(leg,.31,.14,.48,black,0,-1.08,.12);limbs.push(leg)}
-const gun=new THREE.Group();gun.position.set(.4,1.45,.37);g.add(gun);box(gun,.2,.2,.85,black,0,0,.3);box(gun,.13,.1,.6,steelEdge,0,.03,.87);box(gun,.09,.1,.33,black,0,.16,.52);box(gun,.23,.11,.17,steelEdge,0,.18,.15);box(gun,.32,.2,.35,detail,0,.05,.18);box(gun,.12,.35,.14,black,0,-.23,.1);const muzzle=box(gun,.16,.12,.12,orangeGlow,0,0,1.2);muzzle.visible=false;
+// 0.4.2: finer silhouette, articulated armor, joints and readable character details.
+const accent=isHero?redHi:isRobot?robotWhite:steelEdge;
+const joint=new THREE.MeshStandardMaterial({color:0x202c34,metalness:.75,roughness:.43});
+const trim=isHero?mat(0x671521,.7,.32):isRobot?mat(0x52636d,.75,.32):mat(0x43545d,.6,.54);
+const sphere=(parent,r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o};
+// Sloped chest armor and segmented breastplate instead of one flat torso.
+for(const side of [-1,1]){
+  const p=box(g,.32,.32,.075,accent,side*.19,1.77,.305);p.rotation.z=side*.16;
+  box(g,.22,.07,.08,trim,side*.21,1.54,.305);
+  box(g,.085,.33,.09,black,side*.39,1.68,.275);
+  box(g,.08,.23,.09,accent,side*.31,1.33,.23);
+  sphere(g,.12,joint,side*.55,1.77,0);
+  const arm=limbs[side===-1?0:2];
+  sphere(arm,.115,joint,0,-.63,0);
+  box(arm,.075,.27,.25,accent,side*.13,-.88,.015);
+  box(arm,.22,.11,.29,trim,0,-1.06,.02);
+  const leg=limbs[side===-1?1:3];
+  sphere(leg,.135,joint,0,-.57,0);
+  box(leg,.16,.29,.085,accent,0,-.78,.175);
+  box(leg,.29,.08,.24,trim,0,-.38,.13);
+  box(leg,.31,.065,.17,accent,0,-1.12,.29);
+  box(g,.16,.12,.28,trim,side*.24,.99,.02);
+  const shoulder=box(g,.36,.15,.4,accent,side*.53,2.025,0);shoulder.rotation.z=side*.18;
+  box(g,.08,.19,.3,black,side*.73,1.88,0);
+}
+box(g,.31,.095,.47,trim,0,1.13,0);
+box(g,.12,.28,.08,black,0,1.62,.31);
+box(g,.11,.17,.08,isHero?cyanGlow:isRobot?orangeGlow:steelEdge,0,1.78,.325);
+// Helmet: ear mechanisms, rear armor, forehead ridge and angular jaw guards.
+for(const side of [-1,1]){
+  sphere(g,.12,joint,side*.28,2.28,0,.7,1,.65);
+  box(g,.095,.24,.25,accent,side*.295,2.31,.03);
+  const cheek=box(g,.13,.21,.17,trim,side*.205,2.17,.23);cheek.rotation.z=side*.2;
+  box(g,.13,.045,.13,steelEdge,side*.21,2.45,.17);
+}
+box(g,.43,.09,.19,black,0,2.21,.235);
+box(g,.46,.085,.19,accent,0,2.42,.19);
+box(g,.29,.16,.1,trim,0,2.30,-.27);
+if(isHero){
+  box(g,.1,.33,.07,redHi,0,2.53,-.06);
+  box(g,.17,.22,.07,red,0,1.79,-.425);
+  box(g,.1,.1,.08,cyanGlow,0,1.94,-.43);
+  for(const side of [-1,1])box(g,.085,.21,.08,redHi,side*.29,1.66,-.32);
+}else if(isRobot){
+  for(const side of [-1,1]){box(g,.055,.35,.08,steelEdge,side*.17,1.68,-.32);sphere(g,.055,orangeGlow,side*.16,2.37,.30)}
+  box(g,.3,.06,.1,orangeGlow,0,1.43,.30);
+}else{
+  box(g,.48,.21,.11,black,0,1.68,.31);
+  box(g,.33,.15,.08,steelEdge,0,1.86,.31);
+  box(g,.13,.12,.09,cyanGlow,0,1.77,.37);
+}
+const gun=new THREE.Group();gun.position.set(.4,1.45,.37);g.add(gun);box(gun,.2,.2,.85,black,0,0,.3);box(gun,.13,.1,.6,steelEdge,0,.03,.87);box(gun,.09,.1,.33,black,0,.16,.52);box(gun,.23,.11,.17,steelEdge,0,.18,.15);box(gun,.32,.2,.35,detail,0,.05,.18);box(gun,.12,.35,.14,black,0,-.23,.1);box(gun,.25,.07,.35,steelEdge,0,.16,.48);box(gun,.09,.09,.19,orangeGlow,0,.19,.24);for(const side of [-1,1]){box(gun,.045,.12,.45,steelEdge,side*.09,-.01,.71);box(gun,.045,.075,.19,black,side*.10,.11,.82)}const muzzle=box(gun,.16,.12,.12,orangeGlow,0,0,1.2);muzzle.visible=false;
 const ring=new THREE.Mesh(new THREE.RingGeometry(.52,.56,36),new THREE.MeshBasicMaterial({color:isHero?0x58c7d3:0xee624e,transparent:true,opacity:.65,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.045;ring.visible=false;g.add(ring);return{g,limbs,gun,muzzle,ring,type,x,z,hp:isHero?100:isRobot?75:70,state:'idle',lastSeen:-99,alert:false,phase:Math.random()*6,home:{x,z},target:{x,z},cooldown:0,alive:true}};
 const hero=humanoid('hero',-3,2),enemies=[humanoid('robot',5,-1),humanoid('merc',-9,-1),humanoid('robot',8,6)];enemies.forEach((e,i)=>{e.phase=i*2.1;e.target={x:e.x+2,z:e.z+2}});
 let angle=Math.PI/4,mode=0,fireHeld=false,selected=0,last=performance.now(),keys=new Set(),joystick={x:0,y:0},drag=null,toastUntil=0,elapsed=0;
@@ -54,14 +105,14 @@ const speeds=[1.45,2.8,4.7],modeNames=['SCHLEICHEN','GEHEN','RENNEN'];const hp=d
 function msg(s){toast.textContent=s;toast.classList.add('show');toastUntil=elapsed+2.2}function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 function obstacle(x,z,r=.32){if(x<-12.7+r||x>12.7-r||z<-11.2+r||z>11.2-r)return true;for(const w of walls){if(Math.abs(x-w.x)<w.w/2+r&&Math.abs(z-w.z)<w.d/2+r)return true}for(const c of [[-9,-7,2],[-9,2,1.6],[5,-5,1.8],[9,8,2],[-1,8,1.3]])if(Math.abs(x-c[0])<c[2]/2+r&&Math.abs(z-c[1])<c[2]/2+r)return true;return false}
 function move(e,dx,dz,dt,sp){const nx=e.x+dx*sp*dt,nz=e.z+dz*sp*dt;if(!obstacle(nx,e.z))e.x=nx;if(!obstacle(e.x,nz))e.z=nz;e.g.position.set(e.x,0,e.z);if(Math.abs(dx)+Math.abs(dz)>.01)e.g.rotation.y=Math.atan2(dx,dz)}
-// Camera-relative input: screen-right is (cos(angle), -sin(angle)); screen-down points toward camera (sin(angle), cos(angle)).
+// Camera-relative input: horizontal maps to camera right; vertical inverted per iPhone test feedback. Screen-up follows camera-to-target forward.
 // A requested change of direction rotates the character BEFORE translating it.
 function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 function moveHero(screenX,screenY,dt,throttle){
   const forwardX=Math.sin(angle),forwardZ=Math.cos(angle);
   const rightX=Math.cos(angle),rightZ=-Math.sin(angle);
-  const dx=screenX*rightX+screenY*forwardX;
-  const dz=screenX*rightZ+screenY*forwardZ;
+  const dx=screenX*rightX-screenY*forwardX;
+  const dz=screenX*rightZ-screenY*forwardZ;
   const desired=Math.atan2(dx,dz);
   const difference=wrapAngle(desired-hero.g.rotation.y);
   const turnSpeed=4.2; // radians/second; turn in place before walking
